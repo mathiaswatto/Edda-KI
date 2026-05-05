@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edda – KI-veileder for studenter</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #FFFFFF;
+      --bg2:       #F7F7F5;
+      --card:      #FBFAF7;
+      --border:    rgba(10,10,10,0.08);
+      --border-strong: rgba(10,10,10,0.14);
+
+      --blue:      #4A7FEB;
+      --blue-light:#6D97F0;
+      --blue-bg:   #EEF3FE;
+
+      --red:       #D88A84;
+      --red-light: #E6A8A3;
+      --red-bg:    #FBEEEC;
+
+      --green:     #7BB89A;
+      --green-light:#9ACEB3;
+      --green-bg:  #EDF6F0;
+
+      --purple:    #A593CF;
+      --purple-light:#BFB1DE;
+      --purple-bg:  #F2EEF8;
+
+      --yellow:    #D9B574;
+      --yellow-bg: #FAF3E4;
+
+      --text:      #1B1B1F;
+      --text-soft: #3A3A42;
+      --muted:     #7A7A82;
+      --radius:    14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      letter-spacing: -0.06em;
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif {
+      font-family: 'Instrument Serif', 'Times New Roman', serif;
+      letter-spacing: -0.06em;
+      font-weight: 400;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Instrument Serif', 'Times New Roman', serif;
+      letter-spacing: -0.06em;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.7rem; letter-spacing: -0.06em;
+      color: var(--text); cursor: pointer;
+    }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      font-family: inherit; letter-spacing: -0.06em;
+      font-size: 0.9rem; font-weight: 400; padding: 8px 14px; border-radius: 8px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active { color: var(--text); background: var(--bg2); }
+
+    .page { padding-top: 64px; min-height: 100vh; }
+
+    .hero {
+      padding: 110px 32px 70px;
+      max-width: 900px; margin: 0 auto;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--blue-bg); color: var(--blue);
+      border-radius: 100px; padding: 6px 16px;
+      font-size: 0.82rem; letter-spacing: -0.06em;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 6.5vw, 5rem);
+      line-height: 1.02; margin-bottom: 20px;
+    }
+    .hero h1 em { font-style: italic; color: var(--blue); }
+    .hero p {
+      font-size: 1.15rem; color: var(--text-soft);
+      max-width: 600px; margin: 0 auto 40px;
+      letter-spacing: -0.06em;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      max-width: 1060px; margin: 0 auto;
+      padding: 0 32px 48px;
+    }
+    .section-card {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 32px 28px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative; background: var(--card);
+    }
+    .section-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 40px rgba(10,10,10,0.06);
+    }
+    .card-red:hover { border-color: var(--red-light); }
+    .card-green:hover { border-color: var(--green-light); }
+    .card-purple:hover { border-color: var(--purple-light); }
+
+    .card-accent {
+      width: 38px; height: 38px; border-radius: 10px;
+      margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Instrument Serif', serif; font-size: 1.4rem;
+      letter-spacing: -0.06em;
+    }
+    .accent-red { background: var(--red-bg); color: var(--red); }
+    .accent-green { background: var(--green-bg); color: var(--green); }
+    .accent-purple { background: var(--purple-bg); color: var(--purple); }
+
+    .section-card h2 { font-size: 1.85rem; margin-bottom: 10px; line-height: 1.1; }
+    .section-card p {
+      font-size: 0.92rem; color: var(--text-soft);
+      letter-spacing: -0.06em; line-height: 1.55; margin-bottom: 20px;
+    }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 0.75rem; letter-spacing: -0.06em;
+      padding: 4px 11px; border-radius: 100px;
+      border: 1px solid var(--border-strong); color: var(--text-soft);
+    }
+    .card-arrow {
+      position: absolute; top: 28px; right: 26px;
+      color: var(--muted); font-size: 1.3rem;
+      transition: transform 0.2s;
+      font-family: 'Instrument Serif', serif;
+    }
+    .section-card:hover .card-arrow { transform: translate(3px, -3px); color: var(--text); }
+
+    .footer-note {
+      max-width: 1060px; margin: 0 auto; padding: 32px 32px 56px;
+      text-align: center;
+      font-size: 0.82rem; color: var(--muted); letter-spacing: -0.06em;
+    }
+    .footer-note em {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic; letter-spacing: -0.06em;
+    }
+
+    .page-header {
+      padding: 56px 32px 32px;
+      max-width: 860px; margin: 0 auto;
+    }
+    .page-header-badge {
+      display: inline-flex; align-items: center;
+      font-size: 0.78rem; letter-spacing: -0.06em;
+      margin-bottom: 16px; padding: 5px 13px; border-radius: 100px;
+    }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+
+    .page-header h1 {
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      margin-bottom: 10px; line-height: 1.05;
+    }
+    .page-header p {
+      color: var(--text-soft); font-size: 1.02rem;
+      max-width: 580px; letter-spacing: -0.06em;
+    }
+
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-family: inherit; letter-spacing: -0.06em;
+      font-size: 0.88rem; padding: 0; margin-bottom: 24px;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--text); }
+
+    .content { max-width: 860px; margin: 0 auto; padding: 0 32px 80px; }
+
+    .tabs {
+      display: flex; gap: 4px; margin-bottom: 28px;
+      background: var(--bg2); padding: 4px;
+      border-radius: 10px; width: fit-content; flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-family: inherit; letter-spacing: -0.06em;
+      font-size: 0.88rem; padding: 8px 18px;
+      border-radius: 8px; transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(10,10,10,0.06); }
+    .tab-btn:hover:not(.active) { color: var(--text); }
+
+    .info-panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px; margin-bottom: 20px;
+    }
+    .info-panel h3 { font-size: 1.3rem; margin-bottom: 16px; }
+
+    .sign-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .sign-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 16px; border-radius: 10px; background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .sign-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+    .dot-red { background: var(--red); }
+    .dot-yellow { background: var(--yellow); }
+    .dot-green { background: var(--green); }
+    .sign-item p {
+      font-size: 0.9rem; color: var(--text-soft);
+      letter-spacing: -0.06em;
+    }
+    .sign-item strong {
+      font-family: 'Instrument Serif', serif; font-weight: 400;
+      color: var(--text); display: block; margin-bottom: 2px;
+      font-size: 1.05rem; letter-spacing: -0.06em;
+    }
+
+    .analysis-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px;
+    }
+    .analysis-box h3 { font-size: 1.5rem; margin-bottom: 8px; }
+    .analysis-box .sub {
+      font-size: 0.92rem; color: var(--text-soft);
+      letter-spacing: -0.06em; margin-bottom: 22px;
+    }
+    textarea {
+      width: 100%; min-height: 170px; background: var(--bg);
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      color: var(--text);
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      letter-spacing: -0.06em; font-size: 0.92rem;
+      padding: 14px 16px; resize: vertical; outline: none;
+      transition: border-color 0.2s;
+    }
+    textarea:focus { border-color: var(--blue); }
+    textarea::placeholder { color: var(--muted); letter-spacing: -0.06em; }
+
+    .primary-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 24px; border-radius: 10px; border: none; cursor: pointer;
+      font-family: inherit; letter-spacing: -0.06em;
+      font-size: 0.95rem; transition: all 0.2s; margin-top: 16px;
+    }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-red:hover:not(:disabled) { background: var(--red-light); }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-light); }
+
+    .result-panel {
+      margin-top: 26px; border-radius: var(--radius);
+      border: 1px solid var(--border); overflow: hidden;
+      animation: fadeIn 0.4s ease;
+      background: var(--bg);
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .result-header {
+      padding: 18px 24px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-header h4 { font-size: 1.15rem; }
+    .result-body { padding: 24px; }
+
+    .score-row { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+    .score-circle {
+      width: 64px; height: 64px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.5rem; letter-spacing: -0.06em;
+      flex-shrink: 0;
+    }
+    .score-low { background: var(--green-bg); color: var(--green); border: 2px solid var(--green-light); }
+    .score-mid { background: var(--yellow-bg); color: var(--yellow); border: 2px solid var(--yellow); }
+    .score-high { background: var(--red-bg); color: var(--red); border: 2px solid var(--red-light); }
+    .score-label { font-family: 'Instrument Serif', serif; font-size: 1.15rem; letter-spacing: -0.06em; margin-bottom: 2px; }
+    .score-sub { font-size: 0.85rem; color: var(--muted); letter-spacing: -0.06em; }
+
+    .finding-list { display: flex; flex-direction: column; gap: 8px; }
+    .finding {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; border-radius: 8px; background: var(--bg2);
+      font-size: 0.88rem; color: var(--text-soft); letter-spacing: -0.06em;
+    }
+    .finding-marker {
+      width: 6px; height: 6px; border-radius: 50%;
+      flex-shrink: 0; margin-top: 7px;
+    }
+
+    .privacy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .priv-card {
+      padding: 16px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg);
+    }
+    .priv-card .title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1rem; letter-spacing: -0.06em; margin-bottom: 6px;
+    }
+    .priv-card p { font-size: 0.85rem; color: var(--text-soft); letter-spacing: -0.06em; }
+    .risk-high { border-left: 3px solid var(--red); }
+    .risk-med { border-left: 3px solid var(--yellow); }
+    .risk-low { border-left: 3px solid var(--green); }
+
+    .traffic-section { margin-bottom: 28px; }
+    .traffic-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .traffic-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+    .traffic-red-dot { background: var(--red); }
+    .traffic-yellow-dot { background: var(--yellow); }
+    .traffic-green-dot { background: var(--green); }
+    .traffic-header h3 { font-size: 1.3rem; }
+
+    .rule-cards { display: flex; flex-direction: column; gap: 8px; }
+    .rule-card {
+      padding: 14px 18px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card);
+      font-size: 0.88rem; color: var(--text-soft); letter-spacing: -0.06em;
+    }
+    .rule-card strong {
+      font-family: 'Instrument Serif', serif; font-weight: 400;
+      color: var(--text); display: block; margin-bottom: 3px;
+      font-size: 1.05rem; letter-spacing: -0.06em;
+    }
+    .rule-red { border-left: 3px solid var(--red); }
+    .rule-yellow { border-left: 3px solid var(--yellow); }
+    .rule-green { border-left: 3px solid var(--green); }
+
+    .cite-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin-bottom: 12px;
+    }
+    .cite-label {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1rem; letter-spacing: -0.06em; color: var(--blue);
+      margin-bottom: 8px;
+    }
+    .cite-box .cite-copy {
+      padding: 12px 16px; background: var(--bg2);
+      border-radius: 8px; font-size: 0.87rem; color: var(--text);
+      font-style: italic; border-left: 3px solid var(--blue);
+      letter-spacing: -0.06em; line-height: 1.6;
+    }
+
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-q {
+      width: 100%; background: none; border: none; color: var(--text);
+      font-family: 'Instrument Serif', serif; letter-spacing: -0.06em;
+      font-size: 1.2rem; padding: 20px 0; text-align: left;
+      cursor: pointer; display: flex;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .faq-q:hover { color: var(--blue); }
+    .faq-a {
+      font-size: 0.92rem; color: var(--text-soft); letter-spacing: -0.06em;
+      padding-bottom: 20px; line-height: 1.7;
+    }
+
+    .term-list { display: flex; flex-direction: column; gap: 10px; }
+    .term-item {
+      padding: 18px 22px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .term-item dt {
+      font-family: 'Instrument Serif', serif; letter-spacing: -0.06em;
+      font-size: 1.25rem; color: var(--text); margin-bottom: 4px;
+    }
+    .term-item dd {
+      font-size: 0.9rem; color: var(--text-soft);
+      letter-spacing: -0.06em; line-height: 1.6;
+    }
+
+    .situation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 28px;
+    }
+    .situation-btn {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 22px 14px;
+      text-align: center; cursor: pointer; transition: all 0.2s;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-family: inherit; letter-spacing: -0.06em;
+    }
+    .situation-btn:hover { border-color: var(--purple-light); background: var(--purple-bg); }
+    .situation-btn.selected { border-color: var(--purple); background: var(--purple-bg); }
+    .situation-btn .sit-label {
+      font-family: 'Instrument Serif', serif; letter-spacing: -0.06em;
+      font-size: 1.25rem; color: var(--text);
+    }
+    .situation-btn .sit-sub { font-size: 0.78rem; color: var(--muted); letter-spacing: -0.06em; }
+
+    .checklist-result { margin-top: 12px; }
+    .check-section { margin-bottom: 26px; }
+    .check-section h4 {
+      font-size: 1.2rem; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .check-items { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      display: flex; align-items: center; gap: 12px; padding: 13px 16px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); font-size: 0.9rem; letter-spacing: -0.06em;
+    }
+    .check-item input[type=checkbox] { accent-color: var(--purple); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+    .check-item label { cursor: pointer; color: var(--text-soft); flex: 1; letter-spacing: -0.06em; }
+    .check-item.red-item { border-left: 3px solid var(--red); }
+    .check-item.yellow-item { border-left: 3px solid var(--yellow); }
+    .check-item.green-item { border-left: 3px solid var(--green); }
+
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+
+    .step-label {
+      font-family: 'Instrument Serif', serif; letter-spacing: -0.06em;
+      font-size: 1.1rem; color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .step-label .step-num { color: var(--purple); }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 16px; }
+      .nav-links { gap: 2px; }
+      .nav-btn { padding: 6px 10px; font-size: 0.8rem; }
+      .hero { padding: 80px 16px 48px; }
+      .cards-grid, .footer-note { padding-left: 16px; padding-right: 16px; }
+      .content, .page-header { padding-left: 16px; padding-right: 16px; }
+      .privacy-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useCallback } = React;
+
+function mockHallucinationCheck(text) {
+  const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+  const hasNumbers = /\d{4}/.test(text);
+  const hasNames = /[A-ZÆØÅ][a-zæøå]+ [A-ZÆØÅ][a-zæøå]+/.test(text);
+  const score = Math.min(100, Math.round(20 + (hasNumbers ? 25 : 0) + (hasNames ? 20 : 0) + (wordCount > 100 ? 15 : 0) + Math.random() * 20));
+  return {
+    score,
+    findings: [
+      { level: score > 60 ? 'red' : 'green', text: score > 60 ? "Teksten inneholder udokumenterte faktapåstander som bør verifiseres" : "Ingen åpenbare hallusinasjonsindikatorer funnet" },
+      { level: hasNumbers ? 'yellow' : 'green', text: hasNumbers ? "Tall og årstall bør krysssjekkes mot primærkilder" : "Ingen mistenkelige talloppgitt" },
+      { level: hasNames ? 'yellow' : 'green', text: hasNames ? "Personnavn funnet – kontroller at disse eksisterer og er korrekt sitert" : "Ingen personreferanser som krever verifisering" },
+      { level: 'green', text: "Tekstlengde: " + wordCount + " ord – " + (wordCount > 80 ? "anbefaler grundig gjennomgang" : "relativt kort tekst") },
+    ],
+    privacyRisks: [
+      { level: "low", title: "Sensitive kategorier", info: "Ingen åpenbart sensitive personkategorier funnet" },
+      { level: hasNames ? "med" : "low", title: "Personidentifisering", info: hasNames ? "Teksten inneholder navn som kan knyttes til enkeltpersoner" : "Lav risiko for reidentifisering" },
+      { level: "low", title: "GDPR-samsvar", info: "Ingen åpenbare brudd på personvernreglene identifisert" },
+      { level: "low", title: "Dataoverføring", info: "Teksten ser ikke ut til å inneholde særlig sensitive opplysninger" },
+    ]
+  };
+}
+
+function mockChecklist(situation) {
+  const lists = {
+    innlevering: {
+      forbidden: ["Kopiere og lime inn KI-generert tekst uten endringer", "La KI skrive hele oppgaven din", "Ikke oppgi at du brukte KI"],
+      grey: ["Bruke KI til å komme med ideer (avklar med faglærer)", "La KI omformulere setninger (avklar med faglærer)", "Bruke KI til grammatikksjekk utover stavekontroll"],
+      allowed: ["Bruke KI til å forstå begreper", "Bruke KI til kildesøk (verifiser selv)", "Sitere KI-bruk korrekt i referanselisten"],
+    },
+    eksamen: {
+      forbidden: ["Bruke KI under eksamen med mindre det er eksplisitt tillatt", "Dele eksamensoppgaver med KI-tjenester", "Bruke KI til å formulere svar under eksamen"],
+      grey: ["Forberedelse med KI-verktøy (sjekk retningslinjer)", "Bruke KI til pensumsummering i forkant"],
+      allowed: ["Bruke KI til generelle studieforberedelser", "Bruke KI til øvingsoppgaver"],
+    },
+    presentasjon: {
+      forbidden: ["Bruke KI-generert innhold uten å oppgi det", "Presentere KI-svar som egne innsikter"],
+      grey: ["Bruke KI til å strukturere presentasjonen", "Bruke KI til å generere slides (avhenger av kurs)"],
+      allowed: ["Bruke KI til research og bakgrunnsinfo", "Bruke KI til å øve på presentasjonen", "Oppgi KI-bruk i kildelisten"],
+    },
+    gruppearbeid: {
+      forbidden: ["La KI skrive gruppemedlemmenes individuelle bidrag", "Dele konfidensiell gruppeinfo med KI"],
+      grey: ["Bruke KI til å sammenstille gruppenotater", "Bruke KI til felles idémyldring"],
+      allowed: ["Bruke KI som diskusjonspartner for ideer", "Bruke KI til litteratursøk for gruppen"],
+    },
+    semesteroppgave: {
+      forbidden: ["Bruke KI til å skrive analyser eller konklusjoner", "Ikke referere til KI-bruk i metodedelen"],
+      grey: ["Bruke KI til datainnsamling (avhenger av metode)", "Bruke KI til koding eller transkribering"],
+      allowed: ["Bruke KI til litteratursøk", "Bruke KI til språkvask (med åpenhet)", "Referere til KI-bruk i metodekapittelet"],
+    }
+  };
+  return lists[situation] || lists.innlevering;
+}
+
+function Nav({ page, setPage }) {
+  const links = [
+    { id: 'home', label: 'Hjem' },
+    { id: 'hallusinasjon', label: 'Hallusinasjon & Personvern' },
+    { id: 'integritet', label: 'Akademisk integritet' },
+    { id: 'sjekkliste', label: 'Sjekkliste' },
+  ];
+  return (
+    <nav>
+      <div className="nav-logo" onClick={() => setPage('home')}>Edda<span>*</span></div>
+      <div className="nav-links">
+        {links.map(l => (
+          <button key={l.id} className={"nav-btn " + (page === l.id ? 'active' : '')} onClick={() => setPage(l.id)}>
+            {l.label}
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+function HomePage({ setPage }) {
+  return (
+    <div className="page">
+      <div className="hero">
+        <div className="hero-badge">KI-veileder for universitetsstudenter</div>
+        <h1 className="serif">Bruk KI <em>smart.</em><br/>Bruk KI <em>ansvarlig.</em></h1>
+        <p>Edda er din pålitelige veileder for bruk av kunstig intelligens i studiene – trygg, akademisk ærlig og praktisk.</p>
+      </div>
+
+      <div className="cards-grid">
+        <div className="section-card card-red" onClick={() => setPage('hallusinasjon')}>
+          <span className="card-arrow">→</span>
+          <div className="card-accent accent-red">H</div>
+          <h2>Hallusinasjon & Personvern</h2>
+          <p>Sjekk om KI har funnet opp fakta, og om teksten din inneholder sensitiv informasjon.</p>
+          <div className="card-tags">
+            <span className="tag">KI-analyse</span>
+            <span className="tag">Faktasjekk</span>
+            <span className="tag">GDPR</span>
+          </div>
+        </div>
+
+        <div className="section-card card-green" onClick={() => setPage('integritet')}>
+          <span className="card-arrow">→</span>
+          <div className="card-accent accent-green">A</div>
+          <h2>Akademisk integritet</h2>
+          <p>Hva er juks? Hvordan siterer du KI? Trafikklys-regler og FAQ for studenter.</p>
+          <div className="card-tags">
+            <span className="tag">Juks-regler</span>
+            <span className="tag">Sitering</span>
+            <span className="tag">FAQ</span>
+            <span className="tag">Ordliste</span>
+          </div>
+        </div>
+
+        <div className="section-card card-purple" onClick={() => setPage('sjekkliste')}>
+          <span className="card-arrow">→</span>
+          <div className="card-accent accent-purple">S</div>
+          <h2>Sjekkliste-generator</h2>
+          <p>Velg din situasjon og få en tilpasset sjekkliste over hva som er tillatt, grå-sone og forbudt.</p>
+          <div className="card-tags">
+            <span className="tag">Innlevering</span>
+            <span className="tag">Eksamen</span>
+            <span className="tag">Presentasjon</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="footer-note">
+        <em>Inspirert av Kildekompasset.</em>
+      </div>
+    </div>
+  );
+}
+
+function HallusPage({ setPage }) {
+  const [tab, setTab] = useState('analyse');
+  const [text, setText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+
+  const analyze = useCallback(() => {
+    if (!text.trim()) return;
+    setLoading(true);
+    setResult(null);
+    setTimeout(() => {
+      setResult(mockHallucinationCheck(text));
+      setLoading(false);
+    }, 1600);
+  }, [text]);
+
+  const halluSigns = [
+    { color: 'dot-red', title: 'Oppdiktede referanser', desc: 'KI kan finne på studier, bøker og forfattere som ikke eksisterer.' },
+    { color: 'dot-red', title: 'Feil tall og årstall', desc: 'Statistikk, datoer og prosentsatser kan være fullstendig feil.' },
+    { color: 'dot-yellow', title: 'For selvsikre påstander', desc: 'KI fremstiller usikker informasjon som faktum uten forbehold.' },
+    { color: 'dot-yellow', title: 'Vage attribusjoner', desc: 'Setninger som "forskning viser" uten konkrete kilder.' },
+    { color: 'dot-green', title: 'Samsvar med kjente fakta', desc: 'Informasjon som lar seg verifisere i anerkjente kilder.' },
+  ];
+
+  const scoreClass = result && (result.score > 60 ? 'score-high' : result.score > 35 ? 'score-mid' : 'score-low');
+  const scoreWord = result && (result.score > 60 ? 'Høy' : result.score > 35 ? 'Middels' : 'Lav');
+
+  return (
+    <div className="page">
+      <div className="page-header">
+        <button className="back-btn" onClick={() => setPage('home')}>← Tilbake</button>
+        <div className="page-header-badge badge-red">Analysesjekker</div>
+        <h1 className="serif">Hallusinasjon & Personvern</h1>
+        <p>Analyser KI-generert tekst for faktafeil og sensitiv informasjon.</p>
+      </div>
+
+      <div className="content">
+        <div className="tabs">
+          {[['analyse','KI-analyse'], ['info','Info-panel']].map(([id, label]) => (
+            <button key={id} className={"tab-btn " + (tab===id?'active':'')} onClick={() => setTab(id)}>{label}</button>
+          ))}
+        </div>
+
+        {tab === 'analyse' && (
+          <div className="analysis-box">
+            <h3>KI-tekstanalyse</h3>
+            <p className="sub">Lim inn tekst fra et KI-verktøy for å sjekke for hallusinasjonsindikatorer og personvernrisiko.</p>
+            <textarea
+              placeholder="Lim inn KI-generert tekst her..."
+              value={text}
+              onChange={e => { setText(e.target.value); setResult(null); }}
+            />
+            <button className="primary-btn btn-red" onClick={analyze} disabled={loading || !text.trim()}>
+              {loading ? <><span className="spinner"></span> Analyserer...</> : 'Analyser tekst'}
+            </button>
+
+            {result && (
+              <div className="result-panel">
+                <div className="result-header">
+                  <h4>Analyseresultat</h4>
+                </div>
+                <div className="result-body">
+                  <div className="score-row">
+                    <div className={"score-circle " + scoreClass}>{result.score}</div>
+                    <div>
+                      <div className="score-label">Risikoindeks: {scoreWord}</div>
+                      <div className="score-sub">Basert på mønstre i teksten. Erstatter ikke manuell kildekritikk.</div>
+                    </div>
+                  </div>
+                  <div className="finding-list">
+                    {result.findings.map((f,i) => (
+                      <div key={i} className="finding">
+                        <span className={"finding-marker " + (f.level==='red'?'dot-red':f.level==='yellow'?'dot-yellow':'dot-green')}></span>
+                        <span>{f.text}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <hr className="divider" />
+                  <h4 style={{fontSize:'1.15rem', marginBottom:'14px'}}>Personvernvurdering</h4>
+                  <div className="privacy-grid">
+                    {result.privacyRisks.map((r,i) => (
+                      <div key={i} className={"priv-card risk-" + r.level}>
+                        <div className="title" style={{color: r.level==='high'?'var(--red)':r.level==='med'?'var(--yellow)':'var(--green)'}}>{r.title}</div>
+                        <p>{r.info}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === 'info' && (
+          <>
+            <div className="info-panel">
+              <h3>Tegn på hallusinasjon</h3>
+              <ul className="sign-list">
+                {halluSigns.map((s,i) => (
+                  <li key={i} className="sign-item">
+                    <span className={"sign-dot " + s.color}></span>
+                    <div><strong>{s.title}</strong><p>{s.desc}</p></div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="info-panel">
+              <h3>Personvern-risiko ved bruk av KI</h3>
+              <p style={{fontSize:'0.9rem', color:'var(--text-soft)', marginBottom:'16px', letterSpacing:'-0.06em'}}>Vær forsiktig med hva du deler med KI-tjenester. Her er de viktigste risikoene:</p>
+              <div className="privacy-grid">
+                <div className="priv-card risk-high">
+                  <div className="title" style={{color:'var(--red)'}}>Høy risiko</div>
+                  <p>Pasientjournaler, personnummer, bankopplysninger – aldri del dette med KI.</p>
+                </div>
+                <div className="priv-card risk-med">
+                  <div className="title" style={{color:'var(--yellow)'}}>Middels risiko</div>
+                  <p>Navn + bosted + arbeidsgiver kombinert kan identifisere enkeltpersoner.</p>
+                </div>
+                <div className="priv-card risk-low">
+                  <div className="title" style={{color:'var(--green)'}}>Lav risiko</div>
+                  <p>Anonymiserte eksempler, generelle faglige spørsmål, offentlig informasjon.</p>
+                </div>
+                <div className="priv-card risk-med">
+                  <div className="title" style={{color:'var(--yellow)'}}>GDPR</div>
+                  <p>Europeisk personvernlovgivning gjelder også for KI-bruk i forskning og studier.</p>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function IntegritetPage({ setPage }) {
+  const [tab, setTab] = useState('regler');
+  const [openFaq, setOpenFaq] = useState(null);
+
+  const faqs = [
+    { q: 'Er det lov å bruke ChatGPT til å skrive oppgaven min?', a: 'Det avhenger av institusjonens regler og faglærers instrukser. Som hovedregel er det ikke tillatt å la KI skrive oppgaven på dine vegne. Du kan bruke KI som støtte, men det faglige innholdet og vurderingen skal være din.' },
+    { q: 'Hva skjer hvis jeg blir tatt for KI-juks?', a: 'Konsekvensene varierer, men kan inkludere stryk på oppgaven, annullering av eksamen, midlertidig utestengelse eller utvisning fra institusjonen. NOKUT og institusjonenes fuskeregler er tydelige på at uredelig bruk av KI er juks.' },
+    { q: 'Kan jeg bruke KI til å forbedre skrivestilen min?', a: 'Dette er en gråsone. Mange institusjoner tillater bruk av KI til grammatikksjekk og korrekturlesing, men ikke til å omskrive innhold. Sjekk alltid med faglærer og beskriv bruken din tydelig.' },
+    { q: 'Hvordan vet faglærer at jeg har brukt KI?', a: 'Faglærere bruker en kombinasjon av KI-deteksjonsverktøy (som Turnitin), kjennskap til studentens skrivestil og vurdering av innholdet. Disse verktøyene er ikke perfekte, men risikoen ved oppdagelse er stor.' },
+    { q: 'Kan jeg sitere KI som en kilde?', a: 'Ja, og du bør. Se "Sitering"-fanen for eksempler på hvordan du korrekt siterer bruk av ChatGPT, Claude, og andre KI-verktøy i APA, Chicago og Harvard-stil.' },
+  ];
+
+  const terms = [
+    { term: 'Hallusinasjon', def: 'Når en KI-modell genererer informasjon som ser troverdig ut, men som er feil eller oppdiktet. F.eks. fiktive forskningsstudier eller feilaktige fakta.' },
+    { term: 'Prompt', def: 'Instruksjonen eller spørsmålet du gir til en KI-modell. Kvaliteten på prompten påvirker svaret betydelig.' },
+    { term: 'Generativ KI', def: 'KI-systemer som kan generere nytt innhold (tekst, bilder, kode) basert på mønstre lært fra treningsdata. Eks: ChatGPT, Claude, Gemini.' },
+    { term: 'Treningsdata', def: 'Datasettet som en KI-modell har lært fra. Modellens kunnskap og eventuelle skjevheter reflekterer dette datasettet.' },
+    { term: 'Sitering', def: 'Å oppgi kilden til informasjon du bruker, inkludert KI-verktøy. Manglende sitering av KI kan regnes som plagiat.' },
+    { term: 'GDPR', def: 'EUs personvernforordning. Regulerer behandling av personopplysninger, og gjelder også ved bruk av KI-tjenester i akademisk sammenheng.' },
+    { term: 'Opphavsrett', def: 'Juridisk beskyttelse av skaperens verk. Det er uavklart om KI-generert innhold er opphavsrettsbeskyttet – dette varierer per jurisdiksjon.' },
+  ];
+
+  return (
+    <div className="page">
+      <div className="page-header">
+        <button className="back-btn" onClick={() => setPage('home')}>← Tilbake</button>
+        <div className="page-header-badge badge-green">Akademisk integritet</div>
+        <h1 className="serif">Akademisk integritet</h1>
+        <p>Regler, sitering og ressurser for ansvarlig KI-bruk i akademia.</p>
+      </div>
+
+      <div className="content">
+        <div className="tabs">
+          {[['regler','Juks-regler'], ['siter','Sitering'], ['faq','FAQ'], ['ordliste','Ordliste']].map(([id,label]) => (
+            <button key={id} className={"tab-btn " + (tab===id?'active':'')} onClick={() => setTab(id)}>{label}</button>
+          ))}
+        </div>
+
+        {tab === 'regler' && (
+          <>
+            <p style={{fontSize:'0.92rem', color:'var(--text-soft)', marginBottom:'28px', letterSpacing:'-0.06em'}}>
+              Vi bruker trafikklys-systemet for å tydelig vise hva som er tillatt, hva som er en gråsone og hva som regnes som juks.
+            </p>
+
+            <div className="traffic-section">
+              <div className="traffic-header">
+                <span className="traffic-dot traffic-red-dot"></span>
+                <h3 style={{color:'var(--red)'}}>Ikke tillatt – Juks</h3>
+              </div>
+              <div className="rule-cards">
+                {['La KI skrive hele eller store deler av oppgaven din', 'Bruke KI-generert tekst uten å oppgi det (plagiat)', 'Bruke KI under eksamen uten tillatelse', 'Fabrikkere referanser som KI har funnet opp'].map((r,i) => (
+                  <div key={i} className="rule-card rule-red">
+                    <strong>{r}</strong>
+                    <span>Regnes som akademisk uredelighet og kan føre til disiplinære reaksjoner.</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="traffic-section">
+              <div className="traffic-header">
+                <span className="traffic-dot traffic-yellow-dot"></span>
+                <h3 style={{color:'var(--yellow)'}}>Gråsone – Avklar med faglærer</h3>
+              </div>
+              <div className="rule-cards">
+                {['Bruke KI til å omformulere egne setninger', 'La KI strukturere eller disponere oppgaven', 'Bruke KI til å generere ideer du selv bearbeider', 'Bruke KI til oversettelse av fagstoff'].map((r,i) => (
+                  <div key={i} className="rule-card rule-yellow">
+                    <strong>{r}</strong>
+                    <span>Regelverk varierer – sjekk alltid med faglærer og beskriv bruken din.</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="traffic-section">
+              <div className="traffic-header">
+                <span className="traffic-dot traffic-green-dot"></span>
+                <h3 style={{color:'var(--green)'}}>Generelt tillatt</h3>
+              </div>
+              <div className="rule-cards">
+                {['Bruke KI til å forstå vanskelige begreper', 'Bruke KI til litteratursøk (verifiser kildene selv)', 'Bruke KI til korrekturlesing av språk og grammatikk', 'Spørre KI om feedback på argumentasjon (med åpenhet)'].map((r,i) => (
+                  <div key={i} className="rule-card rule-green">
+                    <strong>{r}</strong>
+                    <span>Husk å dokumentere bruken i tråd med institusjonens retningslinjer.</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === 'siter' && (
+          <>
+            <p style={{fontSize:'0.92rem', color:'var(--text-soft)', marginBottom:'24px', letterSpacing:'-0.06em'}}>
+              Korrekt sitering av KI-verktøy er nødvendig for akademisk ærlighet. Her er eksempler på de vanligste referansestilene.
+            </p>
+            {[
+              { style: 'APA 7', example: 'OpenAI. (2024). ChatGPT (versjon GPT-4) [Stor språkmodell]. OpenAI. https://chat.openai.com' },
+              { style: 'APA 7 – Claude', example: 'Anthropic. (2024). Claude (versjon 3.5 Sonnet) [Stor språkmodell]. Anthropic. https://claude.ai' },
+              { style: 'Chicago', example: 'OpenAI. "ChatGPT." Stor språkmodell. Sist endret 2024. https://chat.openai.com.' },
+              { style: 'Harvard', example: 'OpenAI (2024) ChatGPT [Stor språkmodell]. Tilgjengelig på: https://chat.openai.com (Lest: 14. april 2024).' },
+            ].map((c,i) => (
+              <div key={i} className="cite-box">
+                <div className="cite-label">{c.style}</div>
+                <div className="cite-copy">{c.example}</div>
+              </div>
+            ))}
+            <div className="info-panel" style={{marginTop:'24px'}}>
+              <h3 style={{fontSize:'1.2rem', marginBottom:'14px'}}>Tips for god sitatpraksis</h3>
+              <ul className="sign-list">
+                {[
+                  { color:'dot-green', title:'Oppgi dato', desc:'KI-modeller oppdateres. Oppgi alltid dato for samtalen.' },
+                  { color:'dot-green', title:'Legg ved prompt', desc:'For transparens: legg ved prompten du brukte som vedlegg eller fotnote.' },
+                  { color:'dot-yellow', title:'Verifiser innhold', desc:'Siter kun KI der innholdet er verifisert mot primærkilder.' },
+                ].map((s,i) => (
+                  <li key={i} className="sign-item">
+                    <span className={"sign-dot " + s.color}></span>
+                    <div><strong>{s.title}</strong><p>{s.desc}</p></div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        )}
+
+        {tab === 'faq' && (
+          <div>
+            {faqs.map((f,i) => (
+              <div key={i} className="faq-item">
+                <button className="faq-q" onClick={() => setOpenFaq(openFaq===i ? null : i)}>
+                  <span>{f.q}</span>
+                  <span style={{color:'var(--muted)', flexShrink:0, fontFamily:'Helvetica Neue, sans-serif', fontSize:'0.9rem'}}>{openFaq===i ? '−' : '+'}</span>
+                </button>
+                {openFaq === i && <div className="faq-a">{f.a}</div>}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === 'ordliste' && (
+          <dl className="term-list">
+            {terms.map((t,i) => (
+              <div key={i} className="term-item">
+                <dt>{t.term}</dt>
+                <dd>{t.def}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SjekklistePage({ setPage }) {
+  const situations = [
+    { id: 'innlevering', label: 'Innlevering', sub: 'Oppgave / essay' },
+    { id: 'eksamen', label: 'Eksamen', sub: 'Skriftlig / hjemme' },
+    { id: 'presentasjon', label: 'Presentasjon', sub: 'Muntlig / slides' },
+    { id: 'gruppearbeid', label: 'Gruppearbeid', sub: 'Felles oppgave' },
+    { id: 'semesteroppgave', label: 'Semesteroppgave', sub: 'Større prosjekt' },
+  ];
+
+  const [selected, setSelected] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [checklist, setChecklist] = useState(null);
+  const [checked, setChecked] = useState({});
+
+  const generate = useCallback(() => {
+    if (!selected) return;
+    setLoading(true);
+    setChecklist(null);
+    setChecked({});
+    setTimeout(() => {
+      setChecklist(mockChecklist(selected));
+      setLoading(false);
+    }, 1300);
+  }, [selected]);
+
+  const toggle = (id) => setChecked(prev => ({ ...prev, [id]: !prev[id] }));
+
+  return (
+    <div className="page">
+      <div className="page-header">
+        <button className="back-btn" onClick={() => setPage('home')}>← Tilbake</button>
+        <div className="page-header-badge badge-purple">Sjekkliste-generator</div>
+        <h1 className="serif">Sjekkliste-generator</h1>
+        <p>Velg din akademiske situasjon og få en tilpasset KI-bruk-sjekkliste.</p>
+      </div>
+
+      <div className="content">
+        <div className="step-label"><span className="step-num">01</span> — Velg situasjon</div>
+        <div className="situation-grid">
+          {situations.map(s => (
+            <button key={s.id} className={"situation-btn " + (selected===s.id?'selected':'')} onClick={() => { setSelected(s.id); setChecklist(null); }}>
+              <div className="sit-label">{s.label}</div>
+              <div className="sit-sub">{s.sub}</div>
+            </button>
+          ))}
+        </div>
+
+        <button className="primary-btn btn-purple" onClick={generate} disabled={loading || !selected}>
+          {loading ? <><span className="spinner"></span> Genererer sjekkliste...</> : 'Generer sjekkliste'}
+        </button>
+
+        {checklist && (
+          <div className="checklist-result">
+            <hr className="divider" />
+
+            <div className="check-section">
+              <h4 style={{color:'var(--red)'}}><span className="traffic-dot traffic-red-dot"></span> Ikke tillatt</h4>
+              <div className="check-items">
+                {checklist.forbidden.map((item, i) => {
+                  const id = "f-" + i;
+                  return (
+                    <div key={id} className="check-item red-item">
+                      <input type="checkbox" id={id} checked={!!checked[id]} onChange={() => toggle(id)} />
+                      <label htmlFor={id} style={{textDecoration: checked[id]?'line-through':'none'}}>{item}</label>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="check-section">
+              <h4 style={{color:'var(--yellow)'}}><span className="traffic-dot traffic-yellow-dot"></span> Gråsone – avklar med faglærer</h4>
+              <div className="check-items">
+                {checklist.grey.map((item, i) => {
+                  const id = "g-" + i;
+                  return (
+                    <div key={id} className="check-item yellow-item">
+                      <input type="checkbox" id={id} checked={!!checked[id]} onChange={() => toggle(id)} />
+                      <label htmlFor={id} style={{textDecoration: checked[id]?'line-through':'none'}}>{item}</label>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="check-section">
+              <h4 style={{color:'var(--green)'}}><span className="traffic-dot traffic-green-dot"></span> Tillatt</h4>
+              <div className="check-items">
+                {checklist.allowed.map((item, i) => {
+                  const id = "a-" + i;
+                  return (
+                    <div key={id} className="check-item green-item">
+                      <input type="checkbox" id={id} checked={!!checked[id]} onChange={() => toggle(id)} />
+                      <label htmlFor={id} style={{textDecoration: checked[id]?'line-through':'none'}}>{item}</label>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="info-panel" style={{background:'var(--blue-bg)', borderColor:'rgba(74,127,235,0.2)'}}>
+              <p style={{fontSize:'0.87rem', color:'var(--text-soft)', letterSpacing:'-0.06em', margin:0}}>
+                Denne sjekklisten er veiledende og basert på generelle retningslinjer. Sjekk alltid med din institusjon og faglærer for spesifikke regler.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [page, setPage] = useState('home');
+
+  const pages = {
+    home: <HomePage setPage={setPage} />,
+    hallusinasjon: <HallusPage setPage={setPage} />,
+    integritet: <IntegritetPage setPage={setPage} />,
+    sjekkliste: <SjekklistePage setPage={setPage} />,
+  };
+
+  return (
+    <>
+      <Nav page={page} setPage={setPage} />
+      {pages[page] || pages.home}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
